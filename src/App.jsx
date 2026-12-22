@@ -1,7 +1,10 @@
-import {useState} from 'react'
-function Square({value, onSquareClick}){
-  return <button className = "square" onClick={onSquareClick}>{value}</button>
-
+import { useState } from "react";
+function Square({ value, onSquareClick }) {
+  return (
+    <button className="square" onClick={onSquareClick}>
+      {value}
+    </button>
+  );
 }
 function calculateWinner(squares) {
   const lines = [
@@ -12,7 +15,7 @@ function calculateWinner(squares) {
     [1, 4, 7],
     [2, 5, 8],
     [0, 4, 8],
-    [2, 4, 6]
+    [2, 4, 6],
   ];
   for (let i = 0; i < lines.length; i++) {
     const [a, b, c] = lines[i];
@@ -23,48 +26,62 @@ function calculateWinner(squares) {
   return null;
 }
 
-
-export default function Board() {
-  const [moves,setMoves] = useState(Array(9).fill(null))
-  const [isX, setisX] = useState(true)
-  const [allMoves, setallMoves] = useState([])
+function Board({value,allMoves,handleClick}) {
   
+
   
-  function handleClick(index){
 
-    if (moves[index] || calculateWinner(moves)) return
-    const newArray = moves.slice()
-    newArray[index] = (isX) ? 'X' : 'O'
-    setMoves(newArray)
-    setisX(!isX)
-    const winner = calculateWinner(newArray);
-
-let status = winner
-  ? `Winner: ${winner}`
-  : `Next player: ${isX ? 'O' : 'X'}`;
-    setallMoves([...allMoves,<li key = {allMoves.length} className = "status">{status}</li>])
-
-  }
-
-  return <>
-  <div className="board-row">
-    <Square value = {moves[0]} onSquareClick = {()=>handleClick(0)}/>
-    <Square value = {moves[1]} onSquareClick = {()=>handleClick(1)}/>
-    <Square value = {moves[2]} onSquareClick = {()=>handleClick(2)}/>
-  </div>
-<div className="board-row">
-    <Square value = {moves[3]} onSquareClick = {()=>handleClick(3)}/>
-    <Square value = {moves[4]} onSquareClick = {()=>handleClick(4)}/>
-    <Square value = {moves[5]} onSquareClick = {()=>handleClick(5)}/>
-  </div> 
-<div className="board-row">
-    <Square value = {moves[6]} onSquareClick = {()=>handleClick(6)}/>
-    <Square value = {moves[7]} onSquareClick = {()=>handleClick(7)}/>
-    <Square value = {moves[8]} onSquareClick = {()=>handleClick(8)}/>
-  </div>
-  <ul>
-    {allMoves}
-  </ul>
-  </>
+  return (
+    <>
+      <div className="board-row">
+        <Square value={value[0]} onSquareClick={() => handleClick(0)} />
+        <Square value={value[1]} onSquareClick={() => handleClick(1)} />
+        <Square value={value[2]} onSquareClick={() => handleClick(2)} />
+      </div>
+      <div className="board-row">
+        <Square value={value[3]} onSquareClick={() => handleClick(3)} />
+        <Square value={value[4]} onSquareClick={() => handleClick(4)} />
+        <Square value={value[5]} onSquareClick={() => handleClick(5)} />
+      </div>
+      <div className="board-row">
+        <Square value={value[6]} onSquareClick={() => handleClick(6)} />
+        <Square value={value[7]} onSquareClick={() => handleClick(7)} />
+        <Square value={value[8]} onSquareClick={() => handleClick(8)} />
+      </div>
+      <ul>{allMoves}</ul>
+      
+    </>
+  );
 }
 
+export default function Game() {
+  const [history, sethistory] = useState([Array(9).fill(null)]);
+  const [isX, setisX] = useState(true);
+  const [moves,setMoves] = useState([])
+
+  function handleClick(index){
+    const prevState = history[history.length - 1].slice()
+    let winner = calculateWinner(prevState)
+
+     if (prevState[index] || winner ) return;
+     prevState[index] = (isX) ? 'X' : 'O'
+
+     setisX(!isX)
+     sethistory([...history,prevState])
+     winner = calculateWinner(prevState)
+     let status = winner
+      ? `Winner: ${winner}`
+      : `Next player: ${isX ? "O" : "X"}`;
+    setMoves([...moves,<li>{status}</li>])
+
+
+  }
+  
+  return (
+    <>
+      <Board value = {history[history.length - 1]} allMoves = {moves} handleClick = {handleClick}/>
+      <button className="undo-redo-button">Undo</button>
+      <button className="undo-redo-button">Redo</button>
+    </>
+  );
+}
