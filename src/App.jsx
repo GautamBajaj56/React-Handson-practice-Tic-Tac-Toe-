@@ -26,7 +26,7 @@ function calculateWinner(squares) {
   return null;
 }
 
-function Board({value,allMoves,handleClick}) {
+function Board({value,turn,handleClick}) {
   
 
   
@@ -48,7 +48,7 @@ function Board({value,allMoves,handleClick}) {
         <Square value={value[7]} onSquareClick={() => handleClick(7)} />
         <Square value={value[8]} onSquareClick={() => handleClick(8)} />
       </div>
-      <ul>{allMoves}</ul>
+      <p>Next move : {turn}</p>
       
     </>
   );
@@ -58,6 +58,7 @@ export default function Game() {
   const [history, sethistory] = useState([Array(9).fill(null)]);
   const [isX, setisX] = useState(true);
   const [moves,setMoves] = useState([])
+  const [turn,setTurn] = useState('X')
 
   function handleClick(index){
     const prevState = history[history.length - 1].slice()
@@ -65,6 +66,8 @@ export default function Game() {
 
      if (prevState[index] || winner ) return;
      prevState[index] = (isX) ? 'X' : 'O'
+     if (prevState[index] === 'X')setTurn('O');
+     else setTurn('X');
 
      setisX(!isX)
      sethistory([...history,prevState])
@@ -79,7 +82,7 @@ export default function Game() {
   
   return (
     <>
-      <Board value = {history[history.length - 1]} allMoves = {moves} handleClick = {handleClick}/>
+      <Board value = {history[history.length - 1]} turn = {turn} handleClick = {handleClick}/>
       <button className="undo-redo-button">Undo</button>
       <button className="undo-redo-button">Redo</button>
     </>
